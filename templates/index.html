@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asistente de Viajes 🌍 | Explora el Mundo</title>
+  <meta name="description" content="Chatbot Asistente de Viajes con Inteligencia Artificial. Descubre culturas, gastronomía y lugares turísticos de todo el mundo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <div class="bg-globe"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="app-layout">
+
+    <!-- ─── SIDEBAR: Panel de Configuración ─── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">✈️</span>
+          <div>
+            <h1 class="logo-title">TravelBot</h1>
+            <p class="logo-sub">AI Travel Assistant</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-body">
+        <h2 class="section-title">⚙️ Configuración</h2>
+
+        <div class="form-group">
+          <label class="form-label" for="system-prompt">
+            📋 Instrucción de Sistema
+            <span class="badge">System Prompt</span>
+          </label>
+          <textarea
+            id="system-prompt"
+            class="form-textarea"
+            rows="6"
+            placeholder="Ej: Eres un guía de viajes entusiasta que conoce todos los rincones del mundo..."
+          >Eres un Asistente de Viajes que ha estado en todos los Países del Mundo, tu tarea es dar a conocer la Cultura, Tradiciones, Gastronomía y Lugares Turísticos de los Sitios que describa el Usuario usando un Tono Entusiasta y que invite a Viajar.</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="temperature">
+            🌡️ Temperatura
+            <span class="temp-badge" id="temp-display">1.0</span>
+          </label>
+          <div class="slider-container">
+            <input type="range" id="temperature" class="slider" min="0.0" max="2.0" step="0.1" value="1.0" />
+            <div class="slider-labels">
+              <span>Preciso<br/><small>0.0</small></span>
+              <span>Balanceado<br/><small>1.0</small></span>
+              <span>Creativo<br/><small>2.0</small></span>
+            </div>
+          </div>
+          <div class="temp-hint" id="temp-hint">✨ Balance entre creatividad y coherencia</div>
+        </div>
+
+        <button class="btn-apply" id="btn-apply">
+          <span class="btn-icon">🚀</span> Aplicar Configuración
+        </button>
+
+        <div class="session-status" id="session-status">
+          <div class="status-dot inactive"></div>
+          <span>Sin sesión activa</span>
+        </div>
+
+        <button class="btn-reset" id="btn-reset">🔄 Nueva Conversación</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <p>Powered by <strong>Gemini AI</strong> ✨</p>
+      </div>
+    </aside>
+
+    <!-- ─── ÁREA PRINCIPAL DE CHAT ─── -->
+    <main class="chat-main">
+
+      <header class="chat-header">
+        <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+        <div class="chat-header-info">
+          <span class="chat-avatar">🌍</span>
+          <div>
+            <h2 class="chat-title">Asistente de Viajes</h2>
+            <p class="chat-subtitle" id="chat-status-text">Configura tu sesión para comenzar</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="header-flags">🇫🇷🇯🇵🇧🇷🇮🇹🇲🇽</span>
+          <!-- Botón historial -->
+          <button class="btn-history" id="btn-history" title="Ver historial de conversaciones">
+            📚 <span class="btn-history-label">Historial</span>
+            <span class="history-badge" id="history-badge" style="display:none">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Área de mensajes -->
+      <div class="chat-messages" id="chat-messages">
+        <div class="welcome-screen" id="welcome-screen">
+          <div class="welcome-globe">🌏</div>
+          <h3 class="welcome-title">¡Bienvenido al Asistente de Viajes!</h3>
+          <p class="welcome-desc">
+            Configura tu sesión en el panel lateral y comienza a explorar el mundo.<br/>
+            Pregúntame sobre cualquier destino: cultura, gastronomía, tradiciones y mucho más.
+          </p>
+          <div class="welcome-destinations">
+            <span class="dest-chip">🗼 París</span>
+            <span class="dest-chip">🏯 Tokio</span>
+            <span class="dest-chip">🎭 Roma</span>
+            <span class="dest-chip">🌴 Bali</span>
+            <span class="dest-chip">🏔️ Machu Picchu</span>
+            <span class="dest-chip">🕌 Estambul</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="typing-indicator" id="typing-indicator" style="display:none;">
+        <div class="typing-avatar">🌍</div>
+        <div class="typing-bubble"><span></span><span></span><span></span></div>
+        <p class="typing-text">Tu guía está preparando la respuesta...</p>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="input-wrapper">
+          <textarea
+            id="message-input"
+            class="message-input"
+            placeholder="Escribe sobre un destino que quieras descubrir... (Enter para enviar, Shift+Enter para nueva línea)"
+            rows="1"
+            disabled
+          ></textarea>
+          <button class="btn-send" id="btn-send" disabled aria-label="Enviar mensaje">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" />
+            </svg>
+          </button>
+        </div>
+        <p class="input-hint"><kbd>Enter</kbd> para enviar &nbsp;•&nbsp; <kbd>Shift+Enter</kbd> para nueva línea</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══ DRAWER DE HISTORIAL ═══ -->
+  <div class="history-overlay" id="history-overlay"></div>
+  <aside class="history-drawer" id="history-drawer">
+    <div class="history-drawer-header">
+      <h3 class="history-drawer-title">📚 Historial de Conversaciones</h3>
+      <button class="history-close" id="history-close" aria-label="Cerrar historial">✕</button>
+    </div>
+    <div class="history-search">
+      <input type="text" id="history-search-input" placeholder="🔍 Buscar conversación..." class="history-search-input" />
+    </div>
+    <div class="history-list" id="history-list">
+      <div class="history-empty" id="history-empty">
+        <span class="history-empty-icon">🗺️</span>
+        <p>Aún no hay conversaciones guardadas.</p>
+        <small>¡Empieza a chatear para crear tu historial!</small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ MODAL DE CONVERSACIÓN ═══ -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="conv-modal">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h3 class="modal-title" id="modal-title">Conversación</h3>
+          <div class="modal-meta" id="modal-meta"></div>
+        </div>
+        <button class="modal-close" id="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-messages" id="modal-messages"></div>
+      <div class="modal-footer">
+        <button class="btn-modal-delete" id="btn-modal-delete">🗑️ Eliminar conversación</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>
